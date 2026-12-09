@@ -1,0 +1,137 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Take integers $d,N\\ge1$, a probability vector $p$ with $p_i\\ge0$, $\\sum_{i=1}^d p_i=1$, and $p_1>p_2>\\cdots>p_d$. Here each index is in $\\{1,\\ldots,d\\}$.",
+      "id": "population-domain",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (d n : ℕ) (p : Fin d → ℝ) (w : List (Fin d × Fin d)),\n    0 < n → (∀ i, 0 ≤ p i) → ∑ i, p i = 1 → StrictAnti p →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The initial joint populations are $v_{i,k}=p_i/N$.",
+      "id": "uniform-joint",
+      "lean_fragment": "noncomputable def ThermalRecallTruncation.joint {d : ℕ} (n : ℕ) (p : Fin d → ℝ) :\n    Fin d × Fin n → ℝ :=\n  fun x => p x.1 * (n : ℝ)⁻¹",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\Pi p$ for the result of performing the ideal swaps in $w$, in their listed order.",
+      "id": "ideal-swap-order",
+      "lean_fragment": "def ThermalRecallTruncation.applySwaps {d : ℕ} (p : Fin d → ℝ)\n    (w : List (Fin d × Fin d)) : Fin d → ℝ :=\n  w.foldl (fun r z => r ∘ Equiv.swap z.1 z.2) p",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every position $s$ of the finite word $w$, let $r$ be the result of the ideal swaps at positions $1,\\ldots,s-1$. Require $i_s<j_s$, $r_{j_s}<r_{i_s}$, and that no level $c$ satisfies $r_{j_s}<r_c<r_{i_s}$. Thus each transposition swaps neighbouring populations in the current ideal order and increases the inversion count.",
+      "id": "reduced-neighbour-word",
+      "lean_fragment": "def ThermalRecallTruncation.IsReducedNeighbourWord {d : ℕ} (p : Fin d → ℝ) :\n    List (Fin d × Fin d) → Prop :=\n  fun w => ∀ (n : ℕ) (hn : n < w.length),\n    let z := w[n]\n    let r := ThermalRecallTruncation.applySwaps p (w.take n)\n    z.1 < z.2 ∧ r z.2 < r z.1 ∧ ∀ c, ¬ (r z.2 < r c ∧ r c < r z.1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "replace both $v_{i,k}$ and $v_{j,l}$ by their current arithmetic mean. All other entries stay unchanged.",
+      "id": "elementary-average",
+      "lean_fragment": "noncomputable def ThermalRecallTruncation.average {d n : ℕ} (a b : Fin d × Fin n)\n    (v : Fin d × Fin n → ℝ) : Fin d × Fin n → ℝ :=\n  fun x => if x = a ∨ x = b then (v a + v b) / 2 else v x",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On joint populations $v_{i,k}$, define a block for a swap $(i,j)$ by performing the following $N^2$ two-level thermalisations: for $k=1,\\ldots,N$ in order, and within each round for $l=1,\\ldots,N$ in order, replace both $v_{i,k}$ and $v_{j,l}$ by their current arithmetic mean. All other entries stay unchanged. Write $B_{ij}$ for this block.",
+      "id": "block-order",
+      "lean_fragment": "noncomputable def ThermalRecallTruncation.block {d : ℕ} (n : ℕ) (i j : Fin d)\n    (v : Fin d × Fin n → ℝ) : Fin d × Fin n → ℝ :=\n  (List.finRange n).foldl\n    (fun u k => (List.finRange n).foldl\n      (fun u l => ThermalRecallTruncation.average (i, k) (j, l) u) u) v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The memory reset $T$ replaces a joint vector $v$ by the vector with entries $(\\sum_{k=1}^N v_{i,k})/N$ at every memory index of level $i$.",
+      "id": "marginal-reset",
+      "lean_fragment": "noncomputable def ThermalRecallTruncation.marginal {d n : ℕ}\n    (v : Fin d × Fin n → ℝ) : Fin d → ℝ :=\n  fun i => ∑ k, v (i, k)\n\n/-- Reset the memory while preserving the system marginal. -/\nnoncomputable def ThermalRecallTruncation.reset {d n : ℕ} (v : Fin d × Fin n → ℝ) :\n    Fin d × Fin n → ℝ :=\n  ThermalRecallTruncation.joint n (ThermalRecallTruncation.marginal v)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\widetilde q$ be the system marginal after applying the blocks $B_{i_1j_1},\\ldots,B_{i_mj_m}$ successively, with only a final reset",
+      "id": "truncated-output",
+      "lean_fragment": "noncomputable def ThermalRecallTruncation.truncatedOutput {d : ℕ} (n : ℕ) (p : Fin d → ℝ)\n    (w : List (Fin d × Fin d)) : Fin d → ℝ :=\n  ThermalRecallTruncation.marginal (w.foldl\n    (fun v z => ThermalRecallTruncation.block n z.1 z.2 v)\n    (ThermalRecallTruncation.joint n p))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "let $q$ be the system marginal when a reset $T$ is performed after each block.",
+      "id": "reset-output",
+      "lean_fragment": "noncomputable def ThermalRecallTruncation.resetOutput {d : ℕ} (n : ℕ) (p : Fin d → ℝ)\n    (w : List (Fin d × Fin d)) : Fin d → ℝ :=\n  ThermalRecallTruncation.marginal (w.foldl\n    (fun v z => ThermalRecallTruncation.reset (ThermalRecallTruncation.block n z.1 z.2 v))\n    (ThermalRecallTruncation.joint n p))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\delta(a,b)=\\tfrac12\\sum_{i=1}^d |a_i-b_i|?",
+      "id": "total-variation",
+      "lean_fragment": "noncomputable def ThermalRecallTruncation.totalVariation {d : ℕ} (p q : Fin d → ℝ) : ℝ :=\n  (1 / 2 : ℝ) * ∑ i, |p i - q i|",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is it always true, for every such $d,N,p,w$, that\n$$\n\\delta(\\Pi p,\\widetilde q)\\leq \\delta(\\Pi p,q),\\qquad",
+      "id": "error-comparison",
+      "lean_fragment": "    ThermalRecallTruncation.IsReducedNeighbourWord p w →\n    ThermalRecallTruncation.totalVariation (ThermalRecallTruncation.applySwaps p w)\n      (ThermalRecallTruncation.truncatedOutput n p w) ≤\n    ThermalRecallTruncation.totalVariation (ThermalRecallTruncation.applySwaps p w)\n      (ThermalRecallTruncation.resetOutput n p w)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-ffc9973b630cd6e4c54bf92473e924acd6d39bda",
+  "reading": {
+    "en": {
+      "contribution": "The target states the finite comparison for strictly ordered populations and reduced words of neighbour transpositions, using the same word in both protocols and the loop order in the prose of Eqs. (15)–(16).",
+      "credit": "Jakub Czartowski, A. de Oliveira Junior and Kamil Korzekwa posed Conjecture 1 in Thermal recall (2023). The later formal refutation of this finite reading is credited to the fixed TrureTuring declaration.",
+      "motivation": "At a fixed memory dimension, correlations surviving one approximate swap can affect the accuracy of the next. The conjecture asks whether retaining them always improves the approximation in total variation.",
+      "statement": "At infinite temperature ($\\beta=0$), let a $d$-level system have population vector $p=(p_1,\\ldots,p_d)$ and let its memory have $N$ levels, initially in the uniform distribution $\\eta_M=(1/N,\\ldots,1/N)$. Use a strictly decreasing initial population vector, and let $w=((i_1,j_1),\\ldots,(i_m,j_m))$ be any reduced neighbour-transposition word as specified below. Write $\\Pi p$ for the result of performing the ideal swaps in $w$, in their listed order.\n\nOn joint populations $v_{i,k}$, define a block for a swap $(i,j)$ by performing the following $N^2$ two-level thermalisations: for $k=1,\\ldots,N$ in order, and within each round for $l=1,\\ldots,N$ in order, replace both $v_{i,k}$ and $v_{j,l}$ by their current arithmetic mean. All other entries stay unchanged. Write $B_{ij}$ for this block. The initial joint populations are $v_{i,k}=p_i/N$. The memory reset $T$ replaces a joint vector $v$ by the vector with entries $(\\sum_{k=1}^N v_{i,k})/N$ at every memory index of level $i$.\n\nLet $\\widetilde q$ be the system marginal after applying the blocks $B_{i_1j_1},\\ldots,B_{i_mj_m}$ successively, with only a final reset, and let $q$ be the system marginal when a reset $T$ is performed after each block. Is it always true, for every such $d,N,p,w$, that\n$$\n\\delta(\\Pi p,\\widetilde q)\\leq \\delta(\\Pi p,q),\\qquad\n\\delta(a,b)=\\tfrac12\\sum_{i=1}^d |a_i-b_i|?\n$$\nThis is the finite, reduced-neighbour-word reading of Conjecture 1, with the two protocols compared using the same word and the nesting order in the text of Eqs. (15)–(19).",
+      "title": "Czartowski–de Oliveira Junior–Korzekwa, Conjecture 1 (improved convergence) for reduced neighbour transpositions"
+    },
+    "zh": {
+      "contribution": "冻结命题在严格递减的布居向量与约化邻位交换词上比较有限记忆协议。两种协议使用同一交换词，热化区块采用式 (15)–(16) 正文指定的顺序。",
+      "credit": "Jakub Czartowski、A. de Oliveira Junior 与 Kamil Korzekwa 于 2023 年在《Thermal recall》中提出猜想 1。此有限表述的后续形式化否证归于固定版本的 TrureTuring 声明。",
+      "motivation": "记忆维数固定时，一次近似交换留下的系统与记忆关联会影响后续操作。猜想询问保留这些关联能否总使结果在总变差距离下更接近理想置换。",
+      "statement": "在无限温度（$\\beta=0$）下，设 $d$ 能级系统的布居概率向量为 $p=(p_1,\\ldots,p_d)$，辅助记忆具有 $N$ 个能级，初态为均匀分布 $\\eta_M=(1/N,\\ldots,1/N)$。取严格递减的初始布居向量以及满足下述条件的任意约化邻位交换词 $w=((i_1,j_1),\\ldots,(i_m,j_m))$。记 $\\Pi p$ 为按 $w$ 的顺序执行理想交换所得到的向量。\n\n对于联合布居 $v_{i,k}$，定义交换 $(i,j)$ 对应的区块操作 $B_{ij}$，由 $N^2$ 次二能级热化组成。依次令 $k=1,\\ldots,N$，每一轮内依次令 $l=1,\\ldots,N$，将 $v_{i,k}$ 和 $v_{j,l}$ 同时替换成它们当前的算术平均值，其余分量保持不变。初始联合布居是 $v_{i,k}=p_i/N$。记忆重置 $T$ 将联合向量的第 $i$ 个系统能级的每个记忆分量替换为 $(\\sum_{k=1}^N v_{i,k})/N$。\n\n记 $\\widetilde q$ 为依次执行区块 $B_{i_1j_1},\\ldots,B_{i_mj_m}$、仅在最后进行重置所得的系统边缘分布，$q$ 为每个区块之后均执行重置 $T$ 所得的系统边缘分布。对任意满足条件的 $d,N,p,w$，是否恒有\n$$\n\\delta(\\Pi p,\\widetilde q)\\leq \\delta(\\Pi p,q),\\qquad\n\\delta(a,b)=\\tfrac12\\sum_{i=1}^d |a_i-b_i|?\n$$\n此处采用猜想 1 的有限维约化邻位交换词表述，比较使用同一交换词的两种协议，并采用式 (15)–(19) 正文描述的嵌套顺序。",
+      "title": "Czartowski–de Oliveira Junior–Korzekwa 猜想 1（约化邻位交换的改进收敛性）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-220304-C6E4-ThermalRecallImprovedConvergence",
+  "review_scope": {
+    "boundary_cases": "The d equal to zero branch is vacuous because its mass sum is zero. The empty word, one-block words and singleton memory give equal system outputs.",
+    "correspondence": {
+      "conclusion": "At the same ideal permutation Pi p, the error of the protocol without intermediate resets is asserted to be at most the error of the reset protocol.",
+      "correspondence": "The outer index k is fixed for each round while l increases inside it. Summing over memory after the truncated fold gives the same system marginal as inserting the final reset for positive N.",
+      "definitions": "Eq. (11) gives total variation. Eq. (14) at beta equal to zero gives the average. Eqs. (15)–(19) specify the blocks, marginal reset and protocol compositions.",
+      "hypotheses": "The frozen target requires positive memory size, a nonnegative normalized real population vector with strictly decreasing entries, and an inversion-increasing neighbour word read against the ideal prefix.",
+      "reviewer": "site-review-6oukyf80GBlvVdjGAfu7ogwy-0nlzbngeD8Ag7yREis",
+      "scope": "The manuscript explicitly fixes the strictly ordered, reduced-word reading and the loop order of the text of Eqs. (15)–(16). Fig. 5 gives a different nesting in its caption. Finite-temperature and asymptotic questions have separate source coordinates.",
+      "source_statement": "Conjecture 1 in Section III.D, p. 8, compares the finite-memory errors at infinite temperature by Eqs. (32)–(33), using the protocols defined in Section III.C."
+    },
+    "dependencies": "The frozen Target imports Mathlib and defines the swap fold, block, joint state, marginal reset, outputs and distance locally. The separate disproof imports the TrureTuring module from the pinned revision.",
+    "domains": "System and memory coordinates are modelled by Fin d and Fin N. Distributions use real entries, and a word is a finite list of ordered system-level pairs.",
+    "nonvacuity": "A strictly decreasing two-level probability vector and the single swap (0,1) satisfy the assumptions. The upstream witness also supplies an admissible nonempty three-block word at d equal to four and N equal to two.",
+    "preparer": "site-publication-ffc9973b630cd6e4c54bf92473e924acd6d39bda",
+    "reviewer": "site-review-6oukyf80GBlvVdjGAfu7ogwy-0nlzbngeD8Ag7yREis",
+    "source_sha256": "61fe544791703958d90b05353a6dee38ecd5ecbca858e3250c7128d3720f996a",
+    "target_digest": "75b2dbff46f934f57fc92df81a767244ae73623c2e9dff122635a9660832f803"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jakub Czartowski",
+      "A. de Oliveira Junior",
+      "Kamil Korzekwa"
+    ],
+    "locator": "Section III.D, printed/PDF p. 8, Conjecture 1 (Improved convergence), Eqs. (32)–(33).",
+    "path": "README.md",
+    "prior_credit": "The authors formulate Conjecture 1 and give numerical evidence in Fig. 6. Lemma 1, Theorem 2 and Corollary 3 provide infinite-temperature convergence results for the reset protocol. Equation (32) compares finite-N errors of the two protocols and remains a conjecture in the cited version.",
+    "revision": "ffc9973b630cd6e4c54bf92473e924acd6d39bda",
+    "sha256": "61fe544791703958d90b05353a6dee38ecd5ecbca858e3250c7128d3720f996a"
+  },
+  "source_digest": "61fe544791703958d90b05353a6dee38ecd5ecbca858e3250c7128d3720f996a",
+  "sources": {
+    "README.md": {
+      "sha256": "61fe544791703958d90b05353a6dee38ecd5ecbca858e3250c7128d3720f996a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- Exchange two populations, successively following the word. -/\ndef ThermalRecallTruncation.applySwaps {d : ℕ} (p : Fin d → ℝ)\n    (w : List (Fin d × Fin d)) : Fin d → ℝ :=\n  w.foldl (fun r z => r ∘ Equiv.swap z.1 z.2) p\n\n/-- Two-level thermalisation at β = 0 (Eq. (14)). -/\nnoncomputable def ThermalRecallTruncation.average {d n : ℕ} (a b : Fin d × Fin n)\n    (v : Fin d × Fin n → ℝ) : Fin d × Fin n → ℝ :=\n  fun x => if x = a ∨ x = b then (v a + v b) / 2 else v x\n\n/-- Increasing first memory index, then increasing second memory index (Eqs. (15)–(16)). -/\nnoncomputable def ThermalRecallTruncation.block {d : ℕ} (n : ℕ) (i j : Fin d)\n    (v : Fin d × Fin n → ℝ) : Fin d × Fin n → ℝ :=\n  (List.finRange n).foldl\n    (fun u k => (List.finRange n).foldl\n      (fun u l => ThermalRecallTruncation.average (i, k) (j, l) u) u) v\n\n/-- Couple the system to a uniform memory. -/\nnoncomputable def ThermalRecallTruncation.joint {d : ℕ} (n : ℕ) (p : Fin d → ℝ) :\n    Fin d × Fin n → ℝ :=\n  fun x => p x.1 * (n : ℝ)⁻¹\n\n/-- The marginal over the memory coordinate (Eq. (17)). -/\nnoncomputable def ThermalRecallTruncation.marginal {d n : ℕ}\n    (v : Fin d × Fin n → ℝ) : Fin d → ℝ :=\n  fun i => ∑ k, v (i, k)\n\n/-- Reset the memory while preserving the system marginal. -/\nnoncomputable def ThermalRecallTruncation.reset {d n : ℕ} (v : Fin d × Fin n → ℝ) :\n    Fin d × Fin n → ℝ :=\n  ThermalRecallTruncation.joint n (ThermalRecallTruncation.marginal v)\n\n/-- Protocol with intermediate memory resets removed (Eq. (19b)). -/\nnoncomputable def ThermalRecallTruncation.truncatedOutput {d : ℕ} (n : ℕ) (p : Fin d → ℝ)\n    (w : List (Fin d × Fin d)) : Fin d → ℝ :=\n  ThermalRecallTruncation.marginal (w.foldl\n    (fun v z => ThermalRecallTruncation.block n z.1 z.2 v)\n    (ThermalRecallTruncation.joint n p))\n\n/-- Protocol with a memory reset after each block (Eq. (19a)). -/\nnoncomputable def ThermalRecallTruncation.resetOutput {d : ℕ} (n : ℕ) (p : Fin d → ℝ)\n    (w : List (Fin d × Fin d)) : Fin d → ℝ :=\n  ThermalRecallTruncation.marginal (w.foldl\n    (fun v z => ThermalRecallTruncation.reset (ThermalRecallTruncation.block n z.1 z.2 v))\n    (ThermalRecallTruncation.joint n p))\n\n/-- Each step is adjacent in the current ideal population order and increases inversion length. -/\ndef ThermalRecallTruncation.IsReducedNeighbourWord {d : ℕ} (p : Fin d → ℝ) :\n    List (Fin d × Fin d) → Prop :=\n  fun w => ∀ (n : ℕ) (hn : n < w.length),\n    let z := w[n]\n    let r := ThermalRecallTruncation.applySwaps p (w.take n)\n    z.1 < z.2 ∧ r z.2 < r z.1 ∧ ∀ c, ¬ (r z.2 < r c ∧ r c < r z.1)\n\n/-- Total variation distance (Eq. (11)). -/\nnoncomputable def ThermalRecallTruncation.totalVariation {d : ℕ} (p q : Fin d → ℝ) : ℝ :=\n  (1 / 2 : ℝ) * ∑ i, |p i - q i|\n\n/-- Conjecture 1, restricted to reduced neighbour words and strictly ordered initial data. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (d n : ℕ) (p : Fin d → ℝ) (w : List (Fin d × Fin d)),\n    0 < n → (∀ i, 0 ≤ p i) → ∑ i, p i = 1 → StrictAnti p →\n    ThermalRecallTruncation.IsReducedNeighbourWord p w →\n    ThermalRecallTruncation.totalVariation (ThermalRecallTruncation.applySwaps p w)\n      (ThermalRecallTruncation.truncatedOutput n p w) ≤\n    ThermalRecallTruncation.totalVariation (ThermalRecallTruncation.applySwaps p w)\n      (ThermalRecallTruncation.resetOutput n p w)\n",
+    "state": "preparing",
+    "target_digest": "75b2dbff46f934f57fc92df81a767244ae73623c2e9dff122635a9660832f803"
+  },
+  "target_id": "proposition"
+}
