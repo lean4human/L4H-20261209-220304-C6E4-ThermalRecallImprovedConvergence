@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-220304-C6E4-ThermalRecallImprovedConvergence",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "At infinite temperature ($\\beta=0$), let a $d$-level system have population vector $p=(p_1,\\ldots,p_d)$ and let its memory have $N$ levels, initially in the uniform distribution $\\eta_M=(1/N,\\ldots,1/N)$. Use a strictly decreasing initial population vector, and let $w=((i_1,j_1),\\ldots,(i_m,j_m))$ be any reduced neighbour-transposition word as specified below. Write $\\Pi p$ for the result of performing the ideal swaps in $w$, in their listed order.\n\nOn joint populations $v_{i,k}$, define a block for a swap $(i,j)$ by performing the following $N^2$ two-level thermalisations: for $k=1,\\ldots,N$ in order, and within each round for $l=1,\\ldots,N$ in order, replace both $v_{i,k}$ and $v_{j,l}$ by their current arithmetic mean. All other entries stay unchanged. Write $B_{ij}$ for this block. The initial joint populations are $v_{i,k}=p_i/N$. The memory reset $T$ replaces a joint vector $v$ by the vector with entries $(\\sum_{k=1}^N v_{i,k})/N$ at every memory index of level $i$.\n\nLet $\\widetilde q$ be the system marginal after applying the blocks $B_{i_1j_1},\\ldots,B_{i_mj_m}$ successively, with only a final reset, and let $q$ be the system marginal when a reset $T$ is performed after each block. Is it always true, for every such $d,N,p,w$, that\n$$\n\\delta(\\Pi p,\\widetilde q)\\leq \\delta(\\Pi p,q),\\qquad\n\\delta(a,b)=\\tfrac12\\sum_{i=1}^d |a_i-b_i|?\n$$\nThis is the finite, reduced-neighbour-word reading of Conjecture 1, with the two protocols compared using the same word and the nesting order in the text of Eqs. (15)–(19).",
+          "title": "Czartowski–de Oliveira Junior–Korzekwa, Conjecture 1 (improved convergence) for reduced neighbour transpositions",
+          "value": "This asks whether retaining system–memory correlations between successive approximate swaps always improves the final permutation approximation at a fixed memory dimension."
+        },
+        "zh": {
+          "statement": "在无限温度（$\\beta=0$）下，设 $d$ 能级系统的布居概率向量为 $p=(p_1,\\ldots,p_d)$，辅助记忆具有 $N$ 个能级，初态为均匀分布 $\\eta_M=(1/N,\\ldots,1/N)$。取严格递减的初始布居向量以及满足下述条件的任意约化邻位交换词 $w=((i_1,j_1),\\ldots,(i_m,j_m))$。记 $\\Pi p$ 为按 $w$ 的顺序执行理想交换所得到的向量。\n\n对于联合布居 $v_{i,k}$，定义交换 $(i,j)$ 对应的区块操作 $B_{ij}$，由 $N^2$ 次二能级热化组成。依次令 $k=1,\\ldots,N$，每一轮内依次令 $l=1,\\ldots,N$，将 $v_{i,k}$ 和 $v_{j,l}$ 同时替换成它们当前的算术平均值，其余分量保持不变。初始联合布居是 $v_{i,k}=p_i/N$。记忆重置 $T$ 将联合向量的第 $i$ 个系统能级的每个记忆分量替换为 $(\\sum_{k=1}^N v_{i,k})/N$。\n\n记 $\\widetilde q$ 为依次执行区块 $B_{i_1j_1},\\ldots,B_{i_mj_m}$、仅在最后进行重置所得的系统边缘分布，$q$ 为每个区块之后均执行重置 $T$ 所得的系统边缘分布。对任意满足条件的 $d,N,p,w$，是否恒有\n$$\n\\delta(\\Pi p,\\widetilde q)\\leq \\delta(\\Pi p,q),\\qquad\n\\delta(a,b)=\\tfrac12\\sum_{i=1}^d |a_i-b_i|?\n$$\n此处采用猜想 1 的有限维约化邻位交换词表述，比较使用同一交换词的两种协议，并采用式 (15)–(19) 正文描述的嵌套顺序。",
+          "title": "Czartowski–de Oliveira Junior–Korzekwa 猜想 1（约化邻位交换的改进收敛性）",
+          "value": "该问题考察在固定记忆维数时，保留连续近似交换之间的系统—记忆关联是否总能提高最终置换的近似精度。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jakub Czartowski",
+          "A. de Oliveira Junior",
+          "Kamil Korzekwa"
+        ],
+        "locator": "Section III.D, printed/PDF p. 8, Conjecture 1 (Improved convergence), Eqs. (32)–(33).",
+        "path": "README.md",
+        "prior_credit": "The authors formulate Conjecture 1 and give numerical evidence in Fig. 6. Lemma 1, Theorem 2 and Corollary 3 provide infinite-temperature convergence results for the reset protocol. Equation (32) compares finite-N errors of the two protocols and remains a conjecture in the cited version.",
+        "revision": "ffc9973b630cd6e4c54bf92473e924acd6d39bda",
+        "sha256": "61fe544791703958d90b05353a6dee38ecd5ecbca858e3250c7128d3720f996a"
+      },
+      "state": "preparing",
+      "target_digest": "75b2dbff46f934f57fc92df81a767244ae73623c2e9dff122635a9660832f803"
+    }
+  }
 }
