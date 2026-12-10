@@ -24,6 +24,30 @@
           "value": "该问题考察在固定记忆维数时，保留连续近似交换之间的系统—记忆关联是否总能提高最终置换的近似精度。"
         }
       },
+      "review": {
+        "boundary_cases": "The d equal to zero branch is vacuous because its mass sum is zero. The empty word, one-block words and singleton memory give equal system outputs.",
+        "correspondence": {
+          "conclusion": "At the same ideal permutation Pi p, the error of the protocol without intermediate resets is asserted to be at most the error of the reset protocol.",
+          "correspondence": "The outer index k is fixed for each round while l increases inside it. Summing over memory after the truncated fold gives the same system marginal as inserting the final reset for positive N.",
+          "definitions": "Eq. (11) gives total variation. Eq. (14) at beta equal to zero gives the average. Eqs. (15)–(19) specify the blocks, marginal reset and protocol compositions.",
+          "hypotheses": "The frozen target requires positive memory size, a nonnegative normalized real population vector with strictly decreasing entries, and an inversion-increasing neighbour word read against the ideal prefix.",
+          "reviewer": "site-review-6oukyf80GBlvVdjGAfu7ogwy-0nlzbngeD8Ag7yREis",
+          "scope": "The manuscript explicitly fixes the strictly ordered, reduced-word reading and the loop order of the text of Eqs. (15)–(16). Fig. 5 gives a different nesting in its caption. Finite-temperature and asymptotic questions have separate source coordinates.",
+          "source_statement": "Conjecture 1 in Section III.D, p. 8, compares the finite-memory errors at infinite temperature by Eqs. (32)–(33), using the protocols defined in Section III.C."
+        },
+        "dependencies": "The frozen Target imports Mathlib and defines the swap fold, block, joint state, marginal reset, outputs and distance locally. The separate disproof imports the TrureTuring module from the pinned revision.",
+        "domains": "System and memory coordinates are modelled by Fin d and Fin N. Distributions use real entries, and a word is a finite list of ordered system-level pairs.",
+        "evidence": {
+          "audit_sha256": "515dc5f5d0f269462d02fd7168c7d8f68e12ec6aaf39dc27aed0c44c2850f0e9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "978b7eb4e7b2a4c0de7e788bab816686efc5070391aca19adabeca42ffe4893b"
+        },
+        "nonvacuity": "A strictly decreasing two-level probability vector and the single swap (0,1) satisfy the assumptions. The upstream witness also supplies an admissible nonempty three-block word at d equal to four and N equal to two.",
+        "preparer": "site-publication-ffc9973b630cd6e4c54bf92473e924acd6d39bda",
+        "reviewer": "site-review-6oukyf80GBlvVdjGAfu7ogwy-0nlzbngeD8Ag7yREis",
+        "source_sha256": "61fe544791703958d90b05353a6dee38ecd5ecbca858e3250c7128d3720f996a",
+        "target_digest": "75b2dbff46f934f57fc92df81a767244ae73623c2e9dff122635a9660832f803"
+      },
       "source": {
         "authors": [
           "Jakub Czartowski",
@@ -36,7 +60,7 @@
         "revision": "ffc9973b630cd6e4c54bf92473e924acd6d39bda",
         "sha256": "61fe544791703958d90b05353a6dee38ecd5ecbca858e3250c7128d3720f996a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "75b2dbff46f934f57fc92df81a767244ae73623c2e9dff122635a9660832f803"
     }
   }
